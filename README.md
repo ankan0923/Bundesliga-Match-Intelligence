@@ -10,10 +10,11 @@ predictions, and presents insights through a Streamlit dashboard.
 **Bundesliga Match Intelligence** analyses Germany's top two
 professional football divisions:
 
--   Bundesliga 1 (`bl1`)
--   Bundesliga 2 (`bl2`)
+-   Data source:
+-   Bundesliga 1 [(`bl1`)](https://api.openligadb.de/getmatchdata/bl1/2024)
+-   Bundesliga 2 [(`bl2`)](https://api.openligadb.de/getmatchdata/bl2/2024)
 -   Seasons: 2010--2025
--   Data source: [OpenLigaDB](https://www.openligadb.de/)
+
 
 The project combines data engineering, SQL analytics, statistical
 modelling, model evaluation, and interactive visualisation in one
@@ -359,7 +360,7 @@ the project tables and views described above.
 Create a local `.env` file in the project root:
 
 ``` env
-DATABASE_URL=mysql+pymysql://YOUR_USER:YOUR_URL_ENCODED_PASSWORD@localhost:3306/bundesliga_db
+DATABASE_URL=mysql+pymysql://YOUR_USER:USER_URL_ENCODED_PASSWORD@localhost:3306/bundesliga_db
 ```
 
 Replace the placeholders with your own MySQL credentials. URL-encode
@@ -427,6 +428,3 @@ your browser.
     for the tools used in this project.
 
 ------------------------------------------------------------------------
-
-**Project:** Bundesliga Match Intelligence\
-**Repository:** `bundesliga-match-intelligence`
