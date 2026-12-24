@@ -1,0 +1,7 @@
+model_name,evaluation_period,evaluation_split,outcome,ece,n_bins,run_at
+"Dixon-Coles Elo Goal Model",2019-2025,test,Away,0.045643,10,"2026-12-23 10:33:55"
+"Dixon-Coles Elo Goal Model",2019-2025,test,Draw,0.013802,10,"2026-12-23 10:33:55"
+"Dixon-Coles Elo Goal Model",2019-2025,test,Home,0.049141,10,"2026-12-23 10:33:55"
+"Poisson Elo Goal Model",2019-2025,test,Away,0.053709,10,"2026-12-23 10:33:55"
+"Poisson Elo Goal Model",2019-2025,test,Draw,0.007670,10,"2026-12-23 10:33:55"
+"Poisson Elo Goal Model",2019-2025,test,Home,0.059242,10,"2026-12-23 10:33:55"

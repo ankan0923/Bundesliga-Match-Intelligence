@@ -1,0 +1,4 @@
+run_id,pipeline_step,started_at,finished_at,status,rows_extracted,rows_loaded,watermark,error_message
+1,"OpenLigaDB to MySQL - Full ETL","2026-12-21 13:50:51","2026-12-21 13:50:52",SUCCESS,1205,1205,"{"league": "bl2", "season": 2025, "last_match_id": 78252, "matches_extracted": 306, "goals_extracted": 899}",NULL
+2,"OpenLigaDB to MySQL - Full ETL","2026-12-22 04:52:42","2026-12-22 04:52:42",SUCCESS,37775,NULL,"{"json_files": 32, "matches": 9792, "goals": 27983}",NULL
+3,"OpenLigaDB to MySQL - Full ETL","2026-12-22 20:09:20","2026-12-22 20:09:20",SUCCESS,37775,NULL,"{"json_files": 32, "matches": 9792, "goals": 27983}",NULL
