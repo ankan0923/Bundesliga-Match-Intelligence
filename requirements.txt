@@ -1,0 +1,7 @@
+streamlit>=1.39
+pandas>=2.1
+numpy>=1.26
+plotly>=5.22
+SQLAlchemy>=2.0
+mysql-connector-python>=9.0
+python-dotenv>=1.0
