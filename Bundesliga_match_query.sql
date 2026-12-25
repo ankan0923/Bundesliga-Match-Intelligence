@@ -1,34 +1,37 @@
-# create Database
+-- Create the database for the Bundesliga project
 create database bundesliga_db;
+-- Select the database to work in
 use bundesliga_db;
-# check the database
+-- Confirm which database is currently selected
 select database();
 
-#1. dim_league
+-- dim_league: one row per league (tier 1 or 2)
 CREATE TABLE dim_league (
     league_shortcut VARCHAR(10) PRIMARY KEY,
     league_name VARCHAR(100) NOT NULL,
     tier SMALLINT NOT NULL,
     CHECK (tier IN (1, 2)));
 
-# Insert the two leagues:
+-- Insert the two leagues: 1. Bundesliga and 2. Bundesliga
 INSERT INTO dim_league
 VALUES
 ('bl1', '1. Bundesliga', 1),
 ('bl2', '2. Bundesliga', 2);
 
-# dim_table
+-- dim_team: team names and icon links
 CREATE TABLE dim_team (
     team_id INT PRIMARY KEY,
     team_name VARCHAR(100) NOT NULL,
     short_name VARCHAR(50),
     icon_url VARCHAR(300));
 
+-- dim_venue: stadium and city of each venue
 CREATE TABLE dim_venue (
     venue_id INT PRIMARY KEY,
     city VARCHAR(100),
     stadium VARCHAR(150));
 
+-- fact_match: one row per match with teams, scores, attendance and venue
 CREATE TABLE fact_match (
     match_id INT PRIMARY KEY,
     league_shortcut VARCHAR(10) NOT NULL,
@@ -64,6 +67,7 @@ CREATE TABLE fact_match (
         home_team_id,
         away_team_id));
 
+-- fact_goal: one row per goal with minute, scorer and score after the goal
 CREATE TABLE fact_goal (
     goal_id INT PRIMARY KEY,
     match_id INT NOT NULL,
@@ -79,6 +83,7 @@ CREATE TABLE fact_goal (
     FOREIGN KEY (match_id)
         REFERENCES fact_match(match_id));
 
+-- table_validation: official points compared with computed points
 CREATE TABLE table_validation (
     league_shortcut VARCHAR(10),
     season_start_year SMALLINT,
@@ -95,6 +100,7 @@ CREATE TABLE table_validation (
     FOREIGN KEY (team_id)
         REFERENCES dim_team(team_id));
         
+-- elo_rating: Elo rating of each team before and after every match
 CREATE TABLE elo_rating (
     team_id INT NOT NULL,
     match_id INT NOT NULL,
@@ -107,6 +113,7 @@ CREATE TABLE elo_rating (
     FOREIGN KEY (match_id)
         REFERENCES fact_match(match_id));  
         
+-- sim_results: simulated expected points, title, top 4 and relegation chances
 CREATE TABLE sim_results (
     league_shortcut VARCHAR(10),
     season_start_year SMALLINT,
@@ -125,6 +132,7 @@ CREATE TABLE sim_results (
         as_of_matchday,
         team_id));    
         
+-- etl_run_log: status and row counts of each ETL pipeline run
 CREATE TABLE etl_run_log (
     run_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     pipeline_step VARCHAR(100) NOT NULL,
@@ -137,6 +145,7 @@ CREATE TABLE etl_run_log (
     error_message TEXT,
     CHECK (status IN ('RUNNING', 'SUCCESS', 'FAILED')));    
     
+-- dq_results: results of data quality checks for each ETL run
 CREATE TABLE dq_results (
     check_id BIGINT AUTO_INCREMENT PRIMARY KEY,
     run_id BIGINT,
@@ -150,6 +159,7 @@ CREATE TABLE dq_results (
         REFERENCES etl_run_log(run_id),
     CHECK (severity IN ('ERROR', 'WARN'))); 
     
+-- prediction_evaluation: predicted probabilities and actual outcome per match
 CREATE TABLE IF NOT EXISTS prediction_evaluation (
     match_id INT NOT NULL,
     actual_outcome VARCHAR(10) NOT NULL,
@@ -165,12 +175,14 @@ CREATE TABLE IF NOT EXISTS prediction_evaluation (
     CHECK (p_draw >= 0 AND p_draw <= 1),
     CHECK (p_away >= 0 AND p_away <= 1));    
 
+-- Show the structure of prediction_evaluation
 DESCRIBE prediction_evaluation; 
 
+-- Count the rows in prediction_evaluation
 SELECT COUNT(*) AS total_predictions
 FROM prediction_evaluation;
 
--- 1. Overall model evaluation
+-- model_evaluation_summary: accuracy, Brier score and log loss of each model
 CREATE TABLE IF NOT EXISTS model_evaluation_summary (
     model_name VARCHAR(120) NOT NULL,
     evaluation_period VARCHAR(20) NOT NULL,
@@ -186,7 +198,7 @@ CREATE TABLE IF NOT EXISTS model_evaluation_summary (
         evaluation_period,
         evaluation_split));
 
--- 2. Model calibration summary
+-- model_calibration_summary: expected calibration error (ECE) per outcome
 CREATE TABLE IF NOT EXISTS model_calibration_summary (
     model_name VARCHAR(120) NOT NULL,
     evaluation_period VARCHAR(20) NOT NULL,
@@ -202,13 +214,17 @@ CREATE TABLE IF NOT EXISTS model_calibration_summary (
         evaluation_split,
         outcome));
         
+-- Check that model_evaluation_summary exists
 SHOW TABLES LIKE 'model_evaluation_summary';
+-- Check that model_calibration_summary exists
 SHOW TABLES LIKE 'model_calibration_summary';
 
+-- Show the structure of model_evaluation_summary
 DESCRIBE model_evaluation_summary;
+-- Show the structure of model_calibration_summary
 DESCRIBE model_calibration_summary;   
      
-# check the data 
+-- Count the rows in the main dimension and fact tables
 SELECT 'dim_league' AS table_name, COUNT(*) AS total_rows FROM dim_league
 UNION ALL
 SELECT 'dim_team', COUNT(*) FROM dim_team
@@ -219,8 +235,8 @@ SELECT 'fact_match', COUNT(*) FROM fact_match
 UNION ALL
 SELECT 'fact_goal', COUNT(*) FROM fact_goal;
 
--------- @ Execute the following SQL queries:
-# 1. Rebuild the final table of every season from fact_match only (3 points for a win, 1 for a draw). Rank by points, goal difference, goals scored. List each champion.Page 6
+-- ===== Execute the following SQL queries =====
+-- 1. Rebuild the final table of every season from fact_match only (3 points for a win, 1 for a draw). Rank by points, goal difference, goals scored. List each champion.Page 6
 WITH team_matches AS (
     -- Home team performance
     SELECT
@@ -301,7 +317,7 @@ ORDER BY
     league_shortcut,
     league_position;
 
-# 2. Home win %, draw % and away win % per season. Which season had the lowest home win rate?
+-- 2. Home win %, draw % and away win % per season. Which season had the lowest home win rate?
 SELECT
     league_shortcut,
     season_start_year,
@@ -318,7 +334,7 @@ GROUP BY
     season_start_year
 ORDER BY home_win_pct asc; 
 
-# 3. Compare the home win rate in 2020/21 (matches with attendance 0 or NULL) with the seasons before and after.
+-- 3. Compare the home win rate in 2020/21 (matches with attendance 0 or NULL) with the seasons before and after.
 SELECT
     league_shortcut,
     season_start_year,
@@ -343,7 +359,7 @@ ORDER BY
     league_shortcut,
     season_start_year;
 
-# 4. Goals per match per season; goals by 15-minute bucket (CASE on minute).
+-- 4. Goals per match per season; goals by 15-minute bucket (CASE on minute).
 SELECT
     league_shortcut,
     season_start_year,
@@ -358,7 +374,7 @@ WHERE is_finished = 1
 
 GROUP BY 1,2 ORDER BY 1,2;
     
-# goals by 15-minute bucket (CASE on minute).    
+-- goals by 15-minute bucket (CASE on minute).    
 SELECT
     CASE
         WHEN minute BETWEEN 1 AND 15 THEN '01-15'
@@ -384,7 +400,7 @@ ORDER BY
         WHEN '90+' THEN 7
         ELSE 8 END;    
     
-# 5. Matches where the team that was behind at halftime won. Compute the probability of winning when leading at halftime.
+-- 5. Matches where the team that was behind at halftime won. Compute the probability of winning when leading at halftime.
 SELECT
     match_id,
     league_shortcut,
@@ -416,7 +432,7 @@ WHERE is_finished = 1
        AND away_goals_ft > home_goals_ft))
 ORDER BY season_start_year, league_shortcut;
 
-# Compute the probability of winning when leading at halftime.
+-- Compute the probability of winning when leading at halftime.
 SELECT
     COUNT(*) AS matches_with_ht_leader,
     SUM(
@@ -444,7 +460,7 @@ WHERE is_finished = 1
   -- Exclude matches tied at halftime
   AND home_goals_ht <> away_goals_ht;
 
-# 6. Biggest comeback: a team trailing by 2 or more goals that won.
+-- 6. Biggest comeback: a team trailing by 2 or more goals that won.
 SELECT
     m.match_id,
     m.league_shortcut,
@@ -490,7 +506,7 @@ ORDER BY
     halftime_deficit DESC,
     m.season_start_year;
 
-# 7. Late drama: goals after minute 85 that changed the match result (use the score columns of fact_goal).
+-- 7. Late drama: goals after minute 85 that changed the match result (use the score columns of fact_goal).
 WITH late_goals AS (
     SELECT
         g.goal_id,
@@ -567,7 +583,7 @@ FROM result_changes
 WHERE result_before <> result_after
 ORDER BY minute DESC, match_id;
     
-# 8. Top 10 scorers per season; share of penalties.
+-- 8. Top 10 scorers per season; share of penalties.
 WITH scorer_stats AS (
     SELECT
         m.league_shortcut,
@@ -607,7 +623,7 @@ FROM ranked_scorers
 WHERE scorer_rank <= 10
 ORDER BY 1,2,3;
 
-# 9. Average attendance per stadium; correlation between attendance and home points.
+-- 9. Average attendance per stadium; correlation between attendance and home points.
 SELECT
     v.venue_id,
     v.stadium,
@@ -620,7 +636,7 @@ JOIN dim_venue v
 WHERE m.attendance IS NOT NULL
 GROUP BY 1,2,3 ORDER BY 5 DESC;
 
-# home points.
+-- home points.
 SELECT
     match_id,
     home_team_id,
@@ -636,7 +652,7 @@ WHERE is_finished = 1
   AND home_goals_ft IS NOT NULL
   AND away_goals_ft IS NOT NULL;
 
-# Correlation Between Attendance and Home Points
+-- Correlation Between Attendance and Home Points
 WITH match_data AS (
     SELECT
         attendance AS x,
@@ -667,7 +683,7 @@ SELECT
                 (n * sum_y2 - sum_y * sum_y)),0),4
     ) AS attendance_home_points_correlation
 FROM stats;
-# 10. The matchday with the most goals in history
+-- 10. The matchday with the most goals in history
 SELECT
     league_shortcut,
     season_start_year,
@@ -681,7 +697,7 @@ WHERE is_finished = 1
   AND matchday IS NOT NULL
 GROUP BY 1,2,3 ORDER BY 4 DESC LIMIT 1;
 
-# 11.Find the Top 10 Highest-Scoring Matchdays
+-- 11.Find the Top 10 Highest-Scoring Matchdays
 SELECT
     league_shortcut,
     season_start_year,
@@ -695,7 +711,7 @@ WHERE is_finished = 1
   AND matchday IS NOT NULL
 GROUP BY 1,2,3 ORDER BY 4,5 DESC LIMIT 10;
 
-# 12.List every team-season where points differ
+-- 12.List every team-season where points differ
 SELECT
     COUNT(*) AS total_matches,
     SUM(CASE
@@ -734,7 +750,7 @@ FROM (
         m.away_goals_ft) x
 WHERE expected_goals <> recorded_goals;
 
-# 13. Longest unbeaten streak per team across seasons.
+-- 13. Longest unbeaten streak per team across seasons.
 WITH team_matches AS (
     SELECT
         match_id,
@@ -791,7 +807,7 @@ JOIN dim_team t ON r.team_id = t.team_id
 WHERE rn = 1
 ORDER BY streak_length DESC;
 
-#14. Rolling Points Over the Last Five Matches
+-- 14. Rolling Points Over the Last Five Matches
 WITH team_matches AS (
     SELECT
         match_id,
@@ -839,7 +855,7 @@ FROM team_matches tm
 JOIN dim_team t ON tm.team_id = t.team_id
 ORDER BY t.team_name, tm.kickoff_utc;
 
-# 15. Promoted Teams' First BL1 Season Points vs Pre-Promotion Elo
+-- 15. Promoted Teams' First BL1 Season Points vs Pre-Promotion Elo
 WITH team_seasons AS (
     SELECT DISTINCT
         league_shortcut,
@@ -942,7 +958,7 @@ LEFT JOIN elo_before_promotion e
  AND e.rn = 1
 ORDER BY p.promotion_season, sp.total_points DESC;
 
-# 16. Top 10 Highest Elo Ratings Ever Reached, With Date
+-- 16. Top 10 Highest Elo Ratings Ever Reached, With Date
 SELECT
     t.team_name,
     e.rating_after AS elo_rating,
@@ -957,7 +973,7 @@ ORDER BY
     m.kickoff_utc ASC
 LIMIT 10;
 
-# 17. Percentage of Matches Where the Elo Favourite Won in Test Seasons
+-- 17. Percentage of Matches Where the Elo Favourite Won in Test Seasons
 WITH favourites AS (
     SELECT
         m.match_id,
@@ -1009,7 +1025,7 @@ WHERE favourite <> 'TIE'
 GROUP BY league_shortcut, season_start_year
 ORDER BY season_start_year, league_shortcut;
 
-# 18. Compare Query 14 Performance Before and After Indexing
+-- 18. Compare Query 14 Performance Before and After Indexing
 CREATE OR REPLACE VIEW fact_team_match AS
 SELECT
     m.match_id,
