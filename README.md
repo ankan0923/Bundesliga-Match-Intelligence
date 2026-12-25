@@ -406,8 +406,7 @@ because its value depends on the number and boundaries of the bins.
 
 ## Streamlit Dashboard
 
-The dashboard provides eight analytical pages.
-
+[LIVE APP](https://7md2usmeczsjb7vbc3n3pj.streamlit.app/)
   -----------------------------------------------------------------------
   Page                                Functionality
   ----------------------------------- -----------------------------------
