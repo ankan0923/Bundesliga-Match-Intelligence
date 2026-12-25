@@ -410,32 +410,16 @@ because its value depends on the number and boundaries of the bins.
 
 [LIVE APP](https://7md2usmeczsjb7vbc3n3pj.streamlit.app/)
   -----------------------------------------------------------------------
-  Page                                Functionality
-  ----------------------------------- -----------------------------------
-  Overview                            Season-level match, goal, and
-                                      league statistics
-
-  Time Machine Table                  Historical league standings by
-                                      league, season, and matchday
-
-  Team Profile                        Team performance, Elo history,
-                                      home/away points, and recent form
-
-  Match Predictor                     Home/Draw/Away probabilities and
-                                      scoreline information
-
-  Title Race                          Stored Monte Carlo title, top-four,
-                                      and bottom-three probabilities
-
-  Home Advantage Lab                  Home and away performance analysis,
-                                      including the 2020/21 season
-
-  Model Report Card                   Held-out model metrics and
-                                      probability calibration
-
-  Data Health                         Database objects, ETL logs,
-                                      data-quality checks, and standings
-                                      validation
+| Page | Functionality |
+|------|---------------|
+| Overview | Season-level match, goal, and league statistics |
+| Time Machine Table | Historical league standings by league, season, and matchday |
+| Team Profile | Team performance, Elo history, home/away points, and recent form |
+| Match Predictor | Home/Draw/Away probabilities and scoreline information |
+| Title Race | Stored Monte Carlo title, top-four, and bottom-three probabilities |
+| Home Advantage Lab | Home and away performance analysis, including the 2020/21 season |
+| Model Report Card | Held-out model metrics and probability calibration |
+| Data Health | Database objects, ETL logs, data-quality checks, and standings validation |
   -----------------------------------------------------------------------
 
 The dashboard reads its analytical outputs from MySQL. Missing
