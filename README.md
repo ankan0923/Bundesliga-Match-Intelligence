@@ -34,8 +34,8 @@ The project follows this pipeline:
 
 **Data source:** [OpenLigaDB](https://www.openligadb.de/)
 
--   Bundesliga 1: `bl1`
--   Bundesliga 2: `bl2`
+-   Bundesliga 1: [`bl1`](https://api.openligadb.de/getmatchdata/bl1/2024)
+-   Bundesliga 2: [`bl2`](https://api.openligadb.de/getmatchdata/bl2/2024)
 -   Seasons: 2010--2025
 -   Total league-season combinations: 32
 
