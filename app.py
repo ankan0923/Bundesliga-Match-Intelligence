@@ -101,18 +101,35 @@ st.markdown(
 # ============================================================
 @st.cache_resource(show_spinner=False)
 def get_engine():
-    database_url = os.getenv("DATABASE_URL", "").strip()
+
+    # First check Streamlit Cloud secrets
+    try:
+        database_url = st.secrets.get("DATABASE_URL")
+    except FileNotFoundError:
+        database_url = None
+
+    # Fall back to local .env
     if not database_url:
-        raise ValueError("DATABASE_URL not found in .env.")
-    if not database_url.startswith("mysql+pymysql://"):
-        raise ValueError("DATABASE_URL must start with mysql+pymysql://.")
+        database_url = os.getenv("DATABASE_URL", "").strip()
+
+    if not database_url:
+        raise ValueError("DATABASE_URL not configured")
+
+    # Support Railway MySQL URL
+    if database_url.startswith("mysql://"):
+        database_url = database_url.replace(
+            "mysql://",
+            "mysql+pymysql://",
+            1
+        )
+
     return create_engine(
         database_url,
         pool_pre_ping=True,
         pool_recycle=1800,
         pool_size=5,
         max_overflow=10,
-        connect_args={"connect_timeout": 10},
+        connect_args={"connect_timeout": 10}
     )
 
 
