@@ -129,14 +129,16 @@ The project follows this pipeline:
 
 The source dataset contains the following records:
 
-  Dataset measure                     Count
-  ---------------------------- ------------
-  League-season combinations             32
-  Matches                             9,792
-  Goals                              27,983
-  Unique teams                           55
-  Unique venues                         274
-  Seasons                        2010--2025
+## 📊 Dataset Overview
+
+| Dataset Measure | Count |
+|-----------------|-------|
+| League-season combinations | 32 |
+| Matches | 9,792 |
+| Goals | 27,983 |
+| Unique teams | 55 |
+| Unique venues | 274 |
+| Seasons | 2010–2025 |
 
 These figures represent the overall source-data coverage. The connected
 MySQL database and dashboard display the records and analytical outputs
