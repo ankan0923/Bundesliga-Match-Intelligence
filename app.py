@@ -1321,5 +1321,6 @@ st.markdown(
     '<div style="text-align:center;color:#8d9bb0;font-size:.78rem;">'
     'BUNDESLIGA MATCH INTELLIGENCE · SQL + PYTHON + ELO + MONTE CARLO'
     '</div>',
-    unsafe_allow_html=True,
-)
+    unsafe_allow_html=True,)
+st.sidebar.caption("Design By - Ankan Chowdhury")
+
