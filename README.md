@@ -146,21 +146,21 @@ currently loaded.
 
 ------------------------------------------------------------------------
 
-## Technology Stack
+## 🛠️ Technology Stack
 
-  Area                      Technologies
-  ------------------------- ---------------------------
-  Programming               Python
-  Database                  MySQL
-  Cloud database hosting    Railway
-  Data processing           Pandas, NumPy
-  Database connectivity     SQLAlchemy, PyMySQL
-  Statistical modelling     SciPy, scikit-learn
-  Visualisation             Plotly, Matplotlib
-  Dashboard                 Streamlit
-  Development environment   Jupyter Notebook
-  Data source               OpenLigaDB JSON/API
-  Deployment                Streamlit Community Cloud
+| Area | Technologies |
+|------|--------------|
+| Programming | Python |
+| Database | MySQL |
+| Cloud Database Hosting | Railway |
+| Data Processing | Pandas, NumPy |
+| Database Connectivity | SQLAlchemy, PyMySQL |
+| Statistical Modelling | SciPy, scikit-learn |
+| Visualisation | Plotly, Matplotlib |
+| Dashboard | Streamlit |
+| Development Environment | Jupyter Notebook |
+| Data Source | OpenLigaDB JSON/API |
+| Deployment | Streamlit Community Cloud |
 
 ------------------------------------------------------------------------
 
@@ -291,11 +291,11 @@ The Elo model estimates team strength based on historical match results.
 The model starts each team at a rating of 1500 and fits its parameters
 using matches from 2010--2018.
 
-  Parameter                            Fitted value
-  ---------------------------------- --------------
-  K-factor                                   22.183
-  Home advantage                             55.735
-  Goal-difference multiplier scale            0.556
+| Parameter | Fitted Value |
+|-----------|--------------|
+| K-factor | 22.183 |
+| Home advantage | 55.735 |
+| Goal-difference multiplier scale | 0.556 |
 
 The goal-difference multiplier adjusts rating changes according to the
 margin of victory.
@@ -309,10 +309,10 @@ group.
 Separate Poisson regression models estimate home and away goals using
 the pre-match Elo difference.
 
-  Model          Intercept   Elo-difference coefficient
-  ------------ ----------- ----------------------------
-  Home goals     0.4442368                   +0.4224828
-  Away goals     0.2031648                   -0.3257579
+| Model | Intercept | Elo-difference Coefficient |
+|-------|-----------|----------------------------|
+| Home goals | 0.4442368 | +0.4224828 |
+| Away goals | 0.2031648 | -0.3257579 |
 
 The models are trained on 5,508 matches from 2010--2018.
 
@@ -373,10 +373,10 @@ simulation inputs.
 The final held-out evaluation uses 4,284 completed matches from
 2019--2025.
 
-  Model                           Matches   Accuracy   Multiclass Brier Score   Log Loss
-  ----------------------------- --------- ---------- ------------------------ ----------
-  Poisson Elo Goal Model            4,284    0.46639                 0.627050   1.042777
-  Dixon--Coles Elo Goal Model       4,284    0.46639                 0.627206   1.042602
+| Model | Matches | Accuracy | Multiclass Brier Score | Log Loss |
+|-------|---------|----------|------------------------|----------|
+| Poisson Elo Goal Model | 4,284 | 0.46639 | 0.627050 | 1.042777 |
+| Dixon–Coles Elo Goal Model | 4,284 | 0.46639 | 0.627206 | 1.042602 |
 
 ### Interpretation
 
@@ -395,10 +395,10 @@ outcome frequencies across probability bins.
 The project calculates ECE separately for Home, Draw, and Away using ten
 bins.
 
-  Model                           Home ECE   Draw ECE   Away ECE
-  ----------------------------- ---------- ---------- ----------
-  Poisson Elo Goal Model          0.059242   0.007670   0.053709
-  Dixon--Coles Elo Goal Model     0.049141   0.013802   0.045643
+| Model | Home ECE | Draw ECE | Away ECE |
+|-------|----------|----------|----------|
+| Poisson Elo Goal Model | 0.059242 | 0.007670 | 0.053709 |
+| Dixon–Coles Elo Goal Model | 0.049141 | 0.013802 | 0.045643 |
 
 Lower ECE indicates better calibration under the selected binning
 method. ECE should be interpreted alongside Brier score and log loss
@@ -616,7 +616,7 @@ Cloud for dashboard deployment**.
 Example Streamlit Secrets configuration:
 
 ``` toml
-DATABASE_URL = "mysql+pymysql://YOUR_USER:YOUR_PASSWORD@YOUR_RAILWAY_HOST:YOUR_PORT/bundesliga_db"
+DATABASE_URL = "mysql+pymysql://YOUR_USER:USER_PASSWORD@USER_RAILWAY_HOST:USER_PORT/bundesliga_db"
 ```
 
 Use the connection details supplied by Railway. Do not use `localhost`
